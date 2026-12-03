@@ -20,13 +20,36 @@ Pour faire simple, le principe du Décorateur est de placer un objet à l'intér
 == Fiche technique ==
 === Type de pattern ===
 Le Décorateur appartient à la famille des modèles de conception '''structurels'''.
-<blockquote> Ils déterminent de quelle manière on organise les classes d'un programme 
-dans une structure plus large (séparant l'interface de l'implémentation) </blockquote>
+<blockquote>
+Ils déterminent de quelle manière on organise les classes d'un programme 
+dans une structure plus large (séparant l'interface de l'implémentation) 
+</blockquote>
 '''Source''' : [https://www.mickael-martin-nevot.com/univ-amu/iut/but-informatique/qualite-de-developpement/?:s45-td5-expose-sur-les-modeles-de-conception.pdf TD5 : Mickaël Martin Nevot] 
 <br><br/>
 En d'autres termes, les modèles structurels permettent d'organiser les classes d'un programme en définissants leurs relations. Ce qui permet un programme mieux structuré et donc plus clair notamment lorsque les structures deviennent complexes.
 
 === Objectif ===
+
+L'objectif du pattern Décorateur est de pouvoir ajouter de nouvelles fonctionnalités à un objet de manière dynamique, sans avoir à modifier sa classe d'origine.
+
+Il permet ainsi d'éviter de multiplier les classes par héritage pour chaque combinaison possible de fonctionnalités. Chaque décorateur ajoute une responsabilité supplémentaire tout en conservant les fonctionnalités déjà présentes dans l'objet.
+
+L'objectif de ce modèle de conception est d'ajouter de nouvelles fonctionnalités à un objet de manière dynamique, sans avoir à modifier la classe d'origine.
+
+Cela permet d'éviter de multiplier les classes et les héritages.
+
+Imaginons des pizzas aux quelles on veut ajouter des garnitures (fromage, champignons, jambon). 
+* Avec l’héritage, il faudrait une sous-classe par combinaison : PizzaFromage, PizzaFromageJambon, PizzaFromageJambonChampignons, etc.
+* Avec 3 garnitures cela fait déjà 8 classes, avec 10 garnitures 2<sup>10</sup> = 1 024 classes.
+
+De plus, l’héritage est figé à la compilation : on ne peut pas changer les garnitures d’une pizza déjà créée, et ajouter une garniture oblige à modifier ou à multiplier le code existant.
+
+<blockquote>
+Le Décorateur répond à ce problème et respecte le principe ouvert/fermé : les classes sont ouvertes à l’extension mais fermées à la modification.
+</blockquote>
+
+'''Source''': (Head First, chap. 3).
+
 === Structure et fonctionnement ===
 
 Le modèle Décorateur repose sur une relation entre un objet appelé Composant et plusieurs objets appelés Décorateurs.
@@ -45,12 +68,44 @@ Les décorateurs concrets héritent du Décorateur et permettent d'ajouter des f
 
 == Cas d'usage ==
 === Exemple concret : Pizza ===
+
+Le design pattern Décorateur peut être illustré avec la conception d'une pizza.
+
+On commence avec une pizza Margherita qui possède une description et un prix de base. On souhaite par la suite pouvoir ajouter différentes garnitures comme du fromage, des champignons ou du jambon.
+
+Chaque garniture est représentée par un décorateur (fromage,champignons et jambon) qui ajoute son propre prix et complète la description de la pizza.
+
+Par exemple :
+
+* Pizza Margherita : 8 € (Composant concret : objet initial)
+** Ajout de fromage : + 1,50 € (Décorateur)
+** Ajout de champignons : + 1 € (Décorateur)
+** Ajout de jambon : + 2 € (Décorateur)
+
+* Pizza Margherita : 8 € (Composant concret : objet initial)
+** Ajout de fromage : + 1,50 € (Décorateur)
+** Ajout de champignons : + 1 € (Décorateur)
+
+On obtient donc une pizza personnalisée dont le prix et la description évoluent en fonction des garnitures choisies.
+
 <img width="1010" height="466" alt="image" src="https://github.com/user-attachments/assets/20b6f22c-1fcd-41e8-bc92-44f810f98a55" />
 
 === Utilisation en Java ===
 
-En java son utilisation de caractérise par des relations
+Dans l'exemple, la classe Pizza représente le composant, PizzaMargherita le composant concret et GarnitureDecorator le décorateur abstrait. Les classes Fromage, Champignons et Jambon représentent les décorateurs concrets.
 
+L'instruction suivante permet de combiner plusieurs décorateurs pour obtenir une pizza Royale.
+```java
+Pizza p = new Jambon(
+                     new Champignons(
+                                     new Fromage(
+                                                 new PizzaMargherita()
+                                                 )
+                                      )
+                     )
+```
+
+'''Le code source''' :
 ```java
 // Pizza.java
 public interface Pizza {
