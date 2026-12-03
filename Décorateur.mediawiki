@@ -20,6 +20,8 @@ En d'autres termes, les modèles structurels permettent d'organiser les classes 
 
 == Cas d'usage ==
 === Exemple concret : Pizza ===
+<img width="1010" height="466" alt="image" src="https://github.com/user-attachments/assets/20b6f22c-1fcd-41e8-bc92-44f810f98a55" />
+
 === Utilisation en Java ===
 
 == Avantages et inconvénients ==
