@@ -1,0 +1,31 @@
+<h1>Le design pattern : Décorateur</h1>
+
+__TOC__
+
+= Décorateur =
+
+== Définition ==
+
+== Fiche technique ==
+=== Type de pattern ===
+Le Décorateur appartient à la famille des modèles de conception '''structurels'''.
+<blockquote> Ils déterminent de quelle manière on organise les classes d'un programme 
+dans une structure plus large (séparant l'interface de l'implémentation) </blockquote>
+'''Source''' : [https://www.mickael-martin-nevot.com/univ-amu/iut/but-informatique/qualite-de-developpement/?:s45-td5-expose-sur-les-modeles-de-conception.pdf TD5 : Mickaël Martin Nevot] 
+<br><br/>
+En d'autres termes, les modèles structurels permettent d'organiser les classes d'un programme en définissants leurs relations. Ce qui permet un programme mieux structuré et donc plus clair notamment lorsque les structures deviennent complexes.
+
+=== Objectif ===
+=== Structure et fonctionnement ===
+
+== Cas d'usage ==
+=== Exemple concret : Pizza ===
+=== Utilisation en Java ===
+
+== Avantages et inconvénients ==
+
+== Conclusion ==
+
+== Sources ==
+
+<div> </div>
