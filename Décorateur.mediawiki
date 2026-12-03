@@ -42,7 +42,7 @@ Imaginons des pizzas aux quelles on veut ajouter des garnitures (fromage, champi
 * Avec l’héritage, il faudrait une sous-classe par combinaison : PizzaFromage, PizzaFromageJambon, PizzaFromageJambonChampignons, etc.
 * Avec 3 garnitures cela fait déjà 8 classes, avec 10 garnitures 2<sup>10</sup> = 1 024 classes.
 
-De plus, l’héritage est figé à la compilation : on ne peut pas changer les garnitures d’une pizza déjà créée, et ajouter une garniture oblige à modifier ou à multiplier le code existant.
+De plus, l’héritage est figé à la compilation : on ne peut pas changer les garnitures d’une pizza déjà créée, et ajouter une garniture oblige à modifier ou à multiplier le code existant. <br>
 
 <blockquote>
 Le Décorateur répond à ce problème et respecte le principe ouvert/fermé : les classes sont ouvertes à l’extension mais fermées à la modification.
