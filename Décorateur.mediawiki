@@ -6,6 +6,17 @@ __TOC__
 
 == Définition ==
 
+Le modèle Décorateur (Decorator, aussi connu sous le nom Wrapper). 
+<blockquote>
+Il permet d’attacher dynamiquement des responsabilités supplémentaires à un objet : c’est une alternative souple à l’héritage pour étendre des fonctionnalités. Pour résumer, on enveloppe un objet dans un autre objet, comme des poupées russes, et chaque couche ajoute un comportement 
+</blockquote>
+'''Source''' : (Head First, chap. 3). 
+<br><br/>
+
+Pour faire simple, le principe du Décorateur est de placer un objet à l'intérieur d'un autre afin de lui ajouter des fonctionnalités, sans supprimer celles de l'objet principal. L'exemple de poupées russes utilisé par le site [https://refactoring.guru/fr/design-patterns/decorator Refactoring Guru] représente de manière simple le fonctionnement d'un Décorateur : chaque nouvelle poupée (enveloppe de poupée : une nouvelle fonctionnalité) vient se rajouter à la précédente en commençant toujours par la poupée d'origine. De cette manière, on conserve la poupée d'origine ainsi que toutes les fonctionnalités ajoutées précédemment. En bref, à chaque nouveau décorateur, l'ensemble s'agrandit et gagne de nouvelles fonctionnalités.
+
+<img width="960" height="600" alt="image" src="https://github.com/user-attachments/assets/ae8a1671-3647-4ece-ad7f-6a3984214903" />
+
 == Fiche technique ==
 === Type de pattern ===
 Le Décorateur appartient à la famille des modèles de conception '''structurels'''.
@@ -18,11 +29,75 @@ En d'autres termes, les modèles structurels permettent d'organiser les classes 
 === Objectif ===
 === Structure et fonctionnement ===
 
+Le modèle Décorateur repose sur une relation entre un objet appelé Composant et plusieurs objets appelés Décorateurs.
+
+* Le Composant définit une interface commune dont le composant concret et les décorateurs héritent. Le Composant concret représente l'objet initial auquel on souhaite ajouter des fonctionnalités.
+
+* Le Décorateur possède une référence vers un objet de type Composant. Il peut ainsi envelopper cet objet et ajouter de nouveaux comportements en pré-traitement ou post-traitement.
+
+Les décorateurs concrets héritent du Décorateur et permettent d'ajouter des fonctionnalités.
+
+
+<img width="1193" height="766" alt="image" src="https://github.com/user-attachments/assets/71763335-10dc-4833-9760-eaf5d2bda118" />
+'''Source''' : [https://youtu.be/jKEKabT3Cno?si=HPm8xToAFNYffNgZ vidéo YouTube]
+
+
+
 == Cas d'usage ==
 === Exemple concret : Pizza ===
 <img width="1010" height="466" alt="image" src="https://github.com/user-attachments/assets/20b6f22c-1fcd-41e8-bc92-44f810f98a55" />
 
 === Utilisation en Java ===
+
+En java son utilisation de caractérise par des relations
+
+```java
+// Pizza.java
+public interface Pizza {
+    String getDescription();
+    double getPrix();
+}
+
+// PizzaMargherita.java
+public class PizzaMargherita implements Pizza {
+    public String getDescription() { return "Pizza Margherita"; }
+    public double getPrix() { return 8.00; }
+}
+
+// GarnitureDecorator.java
+public abstract class GarnitureDecorator implements Pizza {
+    protected final Pizza pizza;
+    public GarnitureDecorator(Pizza pizza) { this.pizza = pizza; }
+}
+
+// Fromage.java
+public class Fromage extends GarnitureDecorator {
+    public Fromage(Pizza pizza) { super(pizza); }
+    public String getDescription() { return pizza.getDescription() + " + fromage"; }
+    public double getPrix() { return pizza.getPrix() + 1.50; }
+}
+
+// Champignons.java
+public class Champignons extends GarnitureDecorator {
+    public Champignons(Pizza pizza) { super(pizza); }
+    public String getDescription() { return pizza.getDescription() + " + champignons"; }
+    public double getPrix() { return pizza.getPrix() + 1.00; }
+}
+
+// Jambon.java
+public class Jambon extends GarnitureDecorator {
+    public Jambon(Pizza pizza) { super(pizza); }
+    public String getDescription() { return pizza.getDescription() + " + jambon"; }
+    public double getPrix() { return pizza.getPrix() + 2.00; }
+}
+
+// Main.java
+public class Main {
+    public static void main(String[] args) {
+        Pizza p = new Jambon(new Champignons(new Fromage(new PizzaMargherita())));
+        System.out.println(p.getDescription() + " = " + p.getPrix() + " euros");
+    }
+```
 
 == Avantages et inconvénients ==
 
