@@ -1,0 +1,232 @@
+<h1>Le design pattern : Observateur</h1>
+
+__TOC__
+
+= Observateur =
+
+== Définition ==
+
+Le modèle Observateur (Observer, aussi appelé Publish/Subscribe ou « abonné/diffuseur »).
+<blockquote>
+Le modèle observateur appartient à la famille des patrons de comportement qui s’intéressent à la manière dont les objets collaborent et se répartissent les responsabilités dans un programme. Pour résumer, il fonctionne exactement comme un système d’abonnement sur YouTube : lorsqu’un objet principal change d’état tous les autres objets abonnés à lui sont prévenus et mis à jour automatiquement.
+</blockquote>
+'''Source''' : (Head First, chap. 2 p.41)(Design Patterns p.293). 
+<br><br/>
+
+Pour faire simple, l'Observateur fonctionne comme un '''abonnement''' : un objet principal (le '''sujet''') garde la liste de ses abonnés (les '''observateurs'''). Dès que son état change, il les prévient tous automatiquement, sans savoir qui ils sont exactement. C'est le même principe que la cloche des notifications sur YouTube ou qu'un abonnement à un magazine : on n'a plus besoin d'aller vérifier soi-même, l'information arrive toute seule.
+
+<img width="900" alt="Schéma : la station météo prévient l application, le site web et la borne d affichage" src="https://github.com/user-attachments/assets/b6df4963-d192-485c-97f4-55ab993aa06e" />
+
+'''Source''' : schéma réalisé par le groupe ; analogie de l'abonnement : (Head First, chap. 2) et [https://refactoring.guru/fr/design-patterns/observer Refactoring Guru].
+
+== Fiche technique ==
+=== Type de pattern ===
+L'Observateur appartient à la famille des modèles de conception '''comportementaux'''.
+<blockquote>
+Ils déterminent de quelle manière on organise les objets pour que ceux-ci collaborent (distribution des responsabilités) et expliquent le fonctionnement des algorithmes impliqués.
+</blockquote>
+'''Source''' : [https://www.mickael-martin-nevot.com Mickaël Martin Nevot, TD5 : Exposé sur les modèles de conception].
+<br><br/>
+En d'autres termes, les modèles comportementaux s'intéressent à la façon dont les objets '''communiquent''' entre eux. L'Observateur organise une communication de type '''un vers plusieurs''' : un seul sujet, plusieurs observateurs.
+
+=== Objectif ===
+
+L'objectif de l'Observateur est de '''prévenir automatiquement plusieurs objets''' quand l'état d'un autre objet change, '''sans que ces objets soient fortement liés entre eux''' (Design Patterns, p. 293).
+
+Prenons une station météo qui mesure la température et qui doit l'afficher en temps réel sur trois écrans : une application, un site web et une borne d'affichage (Head First, chap. 2, p. 39). Sans l'Observateur, on tombe dans deux pièges :
+
+* '''Coder les écrans en dur dans la station''' : la station appelle directement chaque écran. Pour ajouter ou retirer un écran, il faut modifier le code de la station (Head First, chap. 2, p. 40).
+* '''Le « polling »''' : chaque écran interroge la station en boucle (« la température a changé ? ») toutes les secondes. Cela gaspille énormément de ressources pour rien.
+
+L'Observateur résout ces deux problèmes : la station gère simplement une '''liste d'abonnés''' et leur envoie une notification dès qu'une donnée change, sans connaître leur classe concrète (Design Patterns, p. 293).
+
+=== Structure et fonctionnement ===
+
+Le modèle repose sur quatre rôles (Design Patterns, p. 294 ; Head First, chap. 2, p. 51) :
+
+* Le '''Sujet''' (classe abstraite <code>Sujet</code>) garde la liste des observateurs et propose trois méthodes : <code>attacher()</code> pour abonner, <code>detacher()</code> pour désabonner et <code>notifier()</code> pour prévenir tout le monde. Il ne connaît que l'interface <code>Observateur</code>, jamais les classes concrètes.
+* L''''Observateur''' (interface <code>Observateur</code>) déclare une seule méthode, <code>actualiser()</code>, que le sujet appelle pour signaler un changement.
+* Le '''Sujet concret''' (<code>StationMeteo</code>) stocke l'état qui intéresse les autres (la température) avec <code>getTemperature()</code> et <code>setTemperature()</code>. À chaque modification, <code>setTemperature()</code> appelle <code>notifier()</code>.
+* Les '''Observateurs concrets''' (<code>AffichageAppli</code>, <code>AffichageSite</code>, <code>BorneAffichage</code>) implémentent <code>actualiser()</code>. Ils gardent une référence vers la station pour relire la nouvelle valeur.
+
+'''Diagramme de classes''' :
+
+<img width="1000" alt="Diagramme UML du modèle Observateur avec la station météo" src="https://github.com/user-attachments/assets/2d0bca7c-8a54-48b2-bf60-2bc0d245f3a3" />
+
+'''Déroulement d'une notification''' (diagramme de séquence) :
+
+<img width="1000" alt="Diagramme de séquence : setTemperature puis notifier puis actualiser sur chaque observateur" src="https://github.com/user-attachments/assets/5061e24c-a83d-4870-9b55-58f2ece6b978" />
+
+# Le client abonne les écrans avec <code>attacher(appli)</code>, <code>attacher(borne)</code>…
+# Le client change l'état : <code>setTemperature(36)</code>.
+# La station s'appelle elle-même avec <code>notifier()</code>, qui parcourt la liste et appelle <code>actualiser()</code> sur chaque observateur, sans savoir de quel type concret il s'agit.
+# Chaque observateur rappelle <code>getTemperature()</code> sur la station pour récupérer la nouvelle valeur.
+
+'''Mode push ou mode pull''' (Design Patterns, p. 298) :
+* '''Push''' : le sujet envoie directement la nouvelle donnée en paramètre, par exemple <code>actualiser(36)</code>.
+* '''Pull''' : le sujet envoie juste un signal (« j'ai changé ») et chaque observateur vient chercher ce qui l'intéresse avec les getters. C'est le mode utilisé dans notre exemple.
+
+'''Source''' : schémas réalisés par le groupe d'après (Design Patterns, p. 294) et (Head First, chap. 2, p. 51) ; explication du mécanisme inspirée de la [https://www.youtube.com/watch?v=_BpmfnqjgzQ vidéo de Christopher Okhravi sur l'Observateur].
+
+== Cas d'usage ==
+=== Exemple concret : la station météo ===
+
+Une station météo mesure la température. Trois écrans sont abonnés : l'application mobile, le site web et une borne d'affichage dans la rue.
+
+* La température passe à '''22 °C''' : la station prévient les trois écrans, qui affichent tous 22 °C.
+* Le site web se '''désabonne''' pendant l'exécution (<code>detacher(site)</code>).
+* La température passe à '''36 °C''' : seuls l'application et la borne sont prévenus. La borne, qui a sa propre logique, affiche en plus une '''alerte canicule'''.
+
+On voit que la station n'a jamais besoin de savoir '''quels''' écrans existent ni '''ce qu'ils font''' de la température : chaque observateur réagit à sa manière.
+
+=== Utilisation en Java ===
+
+Le code ci-dessous reprend exactement les classes du diagramme UML. <code>Sujet</code> est la classe abstraite, <code>Observateur</code> l'interface, <code>StationMeteo</code> le sujet concret et les trois affichages sont les observateurs concrets.
+
+'''Le code source''' :
+
+```java
+// Observateur.java
+public interface Observateur {
+    void actualiser();
+}
+
+// Sujet.java
+import java.util.ArrayList;
+import java.util.List;
+
+public abstract class Sujet {
+    private final List<Observateur> observateurs = new ArrayList<>();
+
+    public void attacher(Observateur o) { observateurs.add(o); }
+    public void detacher(Observateur o) { observateurs.remove(o); }
+
+    protected void notifier() {
+        for (Observateur o : observateurs) {
+            o.actualiser();   // le sujet ne connaît que l'interface
+        }
+    }
+}
+
+// StationMeteo.java
+public class StationMeteo extends Sujet {
+    private double temperature;
+
+    public double getTemperature() { return temperature; }
+
+    public void setTemperature(double temperature) {
+        this.temperature = temperature;
+        notifier();   // chaque changement prévient tous les abonnés
+    }
+}
+
+// AffichageAppli.java
+public class AffichageAppli implements Observateur {
+    private final StationMeteo station;
+    public AffichageAppli(StationMeteo station) { this.station = station; }
+
+    @Override
+    public void actualiser() {   // mode pull : on relit l'état du sujet
+        System.out.println("[Appli]  Température : " + station.getTemperature() + " °C");
+    }
+}
+
+// AffichageSite.java
+public class AffichageSite implements Observateur {
+    private final StationMeteo station;
+    public AffichageSite(StationMeteo station) { this.station = station; }
+
+    @Override
+    public void actualiser() {
+        System.out.println("[Site]   Température : " + station.getTemperature() + " °C");
+    }
+}
+
+// BorneAffichage.java
+public class BorneAffichage implements Observateur {
+    private final StationMeteo station;
+    public BorneAffichage(StationMeteo station) { this.station = station; }
+
+    @Override
+    public void actualiser() {
+        double t = station.getTemperature();
+        String alerte = (t >= 35) ? "  ALERTE CANICULE" : "";
+        System.out.println("[Borne]  Température : " + t + " °C" + alerte);
+    }
+}
+
+// Main.java
+public class Main {
+    public static void main(String[] args) {
+        StationMeteo station = new StationMeteo();
+        Observateur appli = new AffichageAppli(station);
+        Observateur site  = new AffichageSite(station);
+        Observateur borne = new BorneAffichage(station);
+
+        station.attacher(appli);
+        station.attacher(site);
+        station.attacher(borne);
+        System.out.println("--- La température passe à 22 °C ---");
+        station.setTemperature(22);
+
+        station.detacher(site);   // le site se désabonne
+        System.out.println("--- La température passe à 36 °C ---");
+        station.setTemperature(36);
+    }
+}
+```
+
+'''Résultat affiché''' :
+
+```
+--- La température passe à 22 °C ---
+[Appli]  Température : 22.0 °C
+[Site]   Température : 22.0 °C
+[Borne]  Température : 22.0 °C
+--- La température passe à 36 °C ---
+[Appli]  Température : 36.0 °C
+[Borne]  Température : 36.0 °C  ALERTE CANICULE
+```
+
+== Avantages et inconvénients ==
+
+=== Avantages ===
+
+* '''Couplage faible''' : le sujet ne connaît que l'interface de ses abonnés. On peut ajouter un nouvel écran sans toucher une seule ligne de la station (Head First, chap. 2, p. 53 ; Design Patterns, p. 296).
+* Les abonnements se gèrent '''dynamiquement''', pendant l'exécution, avec <code>attacher()</code> et <code>detacher()</code> (Head First, chap. 2, p. 51).
+* Le principe '''ouvert/fermé''' est respecté : on étend le programme en ajoutant des observateurs, sans modifier le sujet ([https://refactoring.guru/fr/design-patterns/observer Refactoring Guru]).
+* Plus de « polling » : les observateurs sont prévenus seulement quand il y a vraiment un changement.
+
+=== Inconvénients ===
+
+* '''Mises à jour en cascade''' : si un observateur modifie lui-même l'état du sujet quand il reçoit une notification, cela peut déclencher une boucle de notifications difficile à déboguer (Design Patterns, p. 296).
+* '''Notifications inutiles''' : un abonné peut être prévenu pour un changement qui ne le concerne pas (Design Patterns, p. 297).
+* '''Fuites de mémoire''' : si un objet oublie de se désabonner, le sujet garde une référence vers lui et il n'est jamais supprimé ([https://dzone.com/articles/observer-design-pattern-in-a-nutshell DZone]).
+* L''''ordre''' dans lequel les observateurs sont prévenus n'est pas garanti ([https://refactoring.guru/fr/design-patterns/observer Refactoring Guru]).
+
+=== Cas concrets ===
+
+* Les '''interfaces graphiques''' (Swing, JavaFX) : un bouton prévient ses « écouteurs » (<code>ActionListener</code>) quand on clique dessus (Head First, chap. 2, p. 69).
+* L'architecture '''MVC''' : la Vue observe le Modèle et se met à jour automatiquement quand il change (Design Patterns, p. 293).
+* Le web : <code>addEventListener</code> en JavaScript fonctionne sur le même principe ([https://openclassrooms.com/fr/courses/7133336-utilisez-des-design-patterns-en-javascript/7478472-ecoutez-vos-objets-avec-l-observer-pattern OpenClassrooms]).
+* Les systèmes de '''notifications''' : abonnés d'une chaîne YouTube, flux d'actualités, alertes.
+
+=== À ne pas confondre avec ===
+
+* Le '''Décorateur''' : il ajoute des comportements à un objet (structure), alors que l'Observateur organise la communication entre objets (comportement).
+* Le '''Publish/Subscribe''' « distribué » (files de messages) : il ajoute un intermédiaire entre l'émetteur et les abonnés, qui ne se connaissent pas du tout. Dans l'Observateur, le sujet garde lui-même la liste de ses observateurs.
+
+== Conclusion ==
+
+L'Observateur permet à un objet de '''prévenir automatiquement''' tous ceux qui dépendent de lui dès que son état change, sans être lié à leurs classes concrètes. Dans notre exemple, la station météo ignore quels écrans l'écoutent : on peut en ajouter, en retirer ou en changer pendant l'exécution sans modifier une seule ligne de la station. Il faut simplement faire attention aux notifications en cascade et penser à se désabonner pour éviter les fuites de mémoire.
+
+== Sources ==
+
+* Gamma, Helm, Johnson, Vlissides, ''Design Patterns, catalogue de modèles de conception réutilisables'', modèle Observateur, p. 293-298.
+* Freeman et Robson, ''Head First Design Patterns'', chap. 2 (p. 39-41, 51, 53, 69).
+* Mickaël Martin Nevot, ''TD5 : Exposé sur les modèles de conception'' (cours de Qualité de développement).
+* [https://refactoring.guru/fr/design-patterns/observer Refactoring Guru : Observateur]
+* [https://www.youtube.com/watch?v=_BpmfnqjgzQ Christopher Okhravi, « Observer Pattern », série Design Patterns (YouTube)]
+* [https://dzone.com/articles/observer-design-pattern-in-a-nutshell DZone, « Observer Design Pattern in a Nutshell »]
+* [https://openclassrooms.com/fr/courses/7133336-utilisez-des-design-patterns-en-javascript/7478472-ecoutez-vos-objets-avec-l-observer-pattern OpenClassrooms, « Écoutez vos objets avec l'Observer Pattern »]
+* Schémas (abonnement, diagramme de classes, diagramme de séquence) et code Java : réalisés par le groupe.
