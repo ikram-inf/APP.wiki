@@ -152,12 +152,48 @@ public class Main {
         Pizza p = new Jambon(new Champignons(new Fromage(new PizzaMargherita())));
         System.out.println(p.getDescription() + " = " + p.getPrix() + " euros");
     }
+}
 ```
 
 == Avantages et inconvénients ==
 
+=== Avantages ===
+
+* Les comportements sont ajoutés ou retirés '''à l'exécution''', objet par objet.
+* Plus d'explosion du nombre de sous-classes : une classe par garniture au lieu d'une classe par combinaison.
+* Les classes existantes ne sont jamais modifiées : le principe '''ouvert/fermé''' est respecté (ouvert à l'extension, fermé à la modification).
+* Chaque décorateur n'a qu'une seule responsabilité et les décorateurs se combinent librement.
+
+'''Source''' : (Head First, chap. 3) ; (Design Patterns, catalogue, modèle Décorateur).
+
+=== Inconvénients ===
+
+* Beaucoup de petites classes, ce qui rend le code plus long à lire.
+* L'ordre d'empilement des décorateurs peut changer le résultat.
+* Le débogage est plus difficile quand l'empilement est profond.
+* L'objet décoré n'est plus du même type concret que l'objet d'origine (problème avec <code>instanceof</code>).
+
+=== Cas concrets ===
+
+* Les flux d'entrée/sortie de Java (<code>java.io</code>) : <code>new BufferedReader(new InputStreamReader(new FileInputStream(fichier)))</code>, où chaque couche ajoute une fonctionnalité.
+* Les interfaces graphiques : ajouter une bordure ou une barre de défilement à un composant.
+* Les architectures de middleware et de plugins du développement web.
+
+=== À ne pas confondre avec ===
+
+* L'héritage : il est statique, alors que le Décorateur est dynamique.
+* Le Composite : même structure récursive, mais le Composite regroupe des objets alors que le Décorateur ajoute des responsabilités à un seul objet.
+* La Stratégie : le Décorateur change l'enveloppe de l'objet, la Stratégie change son comportement interne.
+
 == Conclusion ==
+
+Le Décorateur permet d'ajouter des comportements à un objet, à l'exécution, sans modifier les classes existantes. Il remplace l'héritage quand les combinaisons de fonctionnalités deviennent trop nombreuses. Dans notre exemple, une pizza Margherita peut recevoir n'importe quelle combinaison de garnitures (fromage, champignons, jambon) en les empilant, sans écrire une classe par combinaison. Son principal coût est la multiplication de petites classes et la dépendance à l'ordre d'empilement.
 
 == Sources ==
 
+* Gamma, Helm, Johnson, Vlissides, ''Design Patterns, catalogue de modèles de conception réutilisables'', modèle Décorateur.
+* Freeman et Robson, ''Head First Design Patterns'', chap. 3.
+* Mickaël Martin Nevot, ''TD5 : Exposé sur les modèles de conception'' (cours de Qualité de développement).
+* [https://refactoring.guru/fr/design-patterns/decorator Refactoring Guru : Décorateur]
+* [https://youtu.be/jKEKabT3Cno Vidéo sur le design pattern Décorateur]
 <div> </div>
